@@ -1,0 +1,330 @@
+{
+  "info": {
+    "name": "ProjetoConclusao3QA148",
+    "description": "Projeto de Conclusão 3 da Iterasys, turma 148. Execute os itens 3.1 a 3.5 em ordem no Collection Runner.",
+    "schema": "https://schema.postman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "3.1 – Cadastrar o gato Bichento",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('petId', '');",
+              "pm.collectionVariables.set('orderId', '');",
+              "",
+              "const novoPetId = Date.now() * 1000 + Math.floor(Math.random() * 1000);",
+              "pm.variables.set('novoPetId', novoPetId);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Técnico | HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Técnico | Cadastro retorna o Bichento disponível com o ID enviado', function () {",
+              "    const pet = pm.response.json();",
+              "",
+              "    pm.expect(pet.id).to.equal(Number(pm.variables.get('novoPetId')));",
+              "    pm.expect(pet.name).to.equal('Bichento');",
+              "    pm.expect(pet.category.name).to.equal('Gato');",
+              "    pm.expect(pet.status).to.equal('available');",
+              "",
+              "    pm.collectionVariables.set('petId', String(pet.id));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{novoPetId}},\n  \"category\": {\n    \"name\": \"Gato\"\n  },\n  \"name\": \"Bichento\",\n  \"photoUrls\": [],\n  \"status\": \"available\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/pet"
+      }
+    },
+    {
+      "name": "3.2 – Cadastrar a usuária Hermione Granger",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const novoUserId = Date.now() * 1000 + Math.floor(Math.random() * 1000);",
+              "pm.variables.set('novoUserId', novoUserId);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Técnico | HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Técnico | Resposta contém a mensagem de confirmação do cadastro', function () {",
+              "    const resposta = pm.response.json();",
+              "",
+              "    pm.expect(resposta.message).to.be.a('string').and.not.be.empty;",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{novoUserId}},\n  \"username\": \"hermione_granger_{{novoUserId}}\",\n  \"firstName\": \"Hermione\",\n  \"lastName\": \"Granger\",\n  \"email\": \"hermione_granger_{{novoUserId}}@example.com\",\n  \"password\": \"SenhaFicticia148!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/user"
+      }
+    },
+    {
+      "name": "3.3 – Criar a ordem de venda do Bichento",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('orderId', '');",
+              "",
+              "if (!pm.collectionVariables.get('petId')) {",
+              "  console.warn('3.3 ignorado. Execute o cadastro do Bichento com sucesso primeiro.');",
+              "  pm.execution.skipRequest();",
+              "}",
+              "",
+              "const novoOrderId = Math.floor(Math.random() * 10) + 1;",
+              "pm.variables.set('novoOrderId', novoOrderId);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Técnico | HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Técnico | Ordem retorna o ID solicitado, o animal e a quantidade', function () {",
+              "    const ordem = pm.response.json();",
+              "",
+              "    pm.expect(ordem.id).to.equal(Number(pm.variables.get('novoOrderId')));",
+              "    pm.expect(ordem.petId).to.equal(Number(pm.collectionVariables.get('petId')));",
+              "    pm.expect(ordem.quantity).to.equal(1);",
+              "",
+              "    pm.collectionVariables.set('orderId', String(ordem.id));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{novoOrderId}},\n  \"petId\": {{petId}},\n  \"quantity\": 1,\n  \"status\": \"placed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/store/order"
+      }
+    },
+    {
+      "name": "3.4 – Consultar o status do Bichento após a venda",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('petId') || !pm.collectionVariables.get('orderId')) {",
+              "  console.warn('3.4 ignorado. Cadastre o Bichento e crie a ordem de venda primeiro.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Técnico | HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "if (pm.response.code === 200) {",
+              "  let petConfirmado;",
+              "",
+              "  pm.test('Técnico | Consulta retorna o Bichento cadastrado', function () {",
+              "    const pet = pm.response.json();",
+              "",
+              "    pm.expect(pet.id).to.equal(Number(pm.collectionVariables.get('petId')));",
+              "    pm.expect(pet.name).to.equal('Bichento');",
+              "",
+              "    petConfirmado = pet;",
+              "  });",
+              "",
+              "  if (petConfirmado) {",
+              "    pm.test('Negócio | Status do Bichento após o pedido é sold', function () {",
+              "      pm.expect(petConfirmado.status, 'Status retornado após o pedido').to.equal('sold');",
+              "    });",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "api_key",
+            "value": "special-key"
+          }
+        ],
+        "url": "{{baseUrl}}/pet/{{petId}}"
+      }
+    },
+    {
+      "name": "3.5 – Consultar a ordem de venda",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('petId') || !pm.collectionVariables.get('orderId')) {",
+              "  console.warn('3.5 ignorado. Crie a ordem de venda do Bichento primeiro.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Técnico | HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "if (pm.response.code === 200) {",
+              "  pm.test('Técnico | A ordem consultada corresponde à ordem criada para o Bichento', function () {",
+              "    const ordem = pm.response.json();",
+              "",
+              "    pm.expect(ordem.id).to.equal(Number(pm.collectionVariables.get('orderId')));",
+              "    pm.expect(ordem.petId).to.equal(Number(pm.collectionVariables.get('petId')));",
+              "    pm.expect(ordem.quantity).to.equal(1);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/store/order/{{orderId}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://petstore.swagger.io/v2",
+      "type": "string"
+    },
+    {
+      "key": "petId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
